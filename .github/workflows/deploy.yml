@@ -41,6 +41,13 @@ jobs:
             bff:
               - 'workers/bff/**'
               - '.github/workflows/deploy.yml'
+            links:
+              - 'workers/links/**'
+              - 'links/**'
+              - 'astro.links.config.mjs'
+              - 'package.json'
+              - 'package-lock.json'
+              - '.github/workflows/deploy.yml'
 
       - name: What to deploy
         id: what
@@ -52,9 +59,11 @@ jobs:
             fi
             echo "site=true" >> "$GITHUB_OUTPUT"
             echo "bff=true" >> "$GITHUB_OUTPUT"
+            echo "links=false" >> "$GITHUB_OUTPUT"
           else
             echo "site=${{ steps.filter.outputs.site }}" >> "$GITHUB_OUTPUT"
             echo "bff=${{ steps.filter.outputs.bff }}" >> "$GITHUB_OUTPUT"
+            echo "links=${{ steps.filter.outputs.links }}" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-node@v4
@@ -64,7 +73,7 @@ jobs:
 
       # ---- Site ----
       - name: Install dependencies
-        if: steps.what.outputs.site == 'true'
+        if: steps.what.outputs.site == 'true' || (steps.what.outputs.links == 'true' && env.LINE == 'prod')
         run: npm ci
 
       - name: Security audit
@@ -135,6 +144,35 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      # ---- links.seemyhealth.ai Worker ----
+      # Prod only: the links Worker has no dev line (its `staging` env is a workers.dev preview, deployed
+      # by hand). Built and tested as CI does, then deployed with its pages, cards and association file.
+      - name: Typecheck links Worker
+        if: steps.what.outputs.links == 'true' && env.LINE == 'prod'
+        run: npm run links:typecheck
+
+      - name: Build and test links Worker
+        if: steps.what.outputs.links == 'true' && env.LINE == 'prod'
+        run: npm run links:test
+
+      - name: Deploy links Worker
+        if: steps.what.outputs.links == 'true' && env.LINE == 'prod'
+        run: npx wrangler deploy -c workers/links/wrangler.jsonc --env=""
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Smoke test (links)
+        if: steps.what.outputs.links == 'true' && env.LINE == 'prod'
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://links.seemyhealth.ai/.well-known/apple-app-site-association || echo 000)
+            if [ "$code" = "200" ]; then echo "  ok  apple-app-site-association -> 200"; exit 0; fi
+            echo "  ... apple-app-site-association -> $code (attempt $attempt/6)"; sleep 10
+          done
+          echo "::error::Smoke test failed: links.seemyhealth.ai association file returned $code"; exit 1
 
       # ---- Verify ----
       - name: Smoke test

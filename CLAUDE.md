@@ -32,7 +32,7 @@ npm run links:generate   # path table + Apple association file from cmh-golang's
 npm run links:check      # fails on drift, or a link path with no page kind
 npm run links:test       # builds the pages and cards, runs the Worker locally against a stub backend
 npm run links:dev        # wrangler dev --local (needs --var API_BASE / LINKS_PREVIEW_SECRET for /i/)
-npx wrangler deploy -c workers/links/wrangler.jsonc --env=""   # deploy (go-live step only)
+npx wrangler deploy -c workers/links/wrangler.jsonc --env=""   # deploy by hand (CI deploys it on a push to main that touches workers/links, links/ or the deploy workflow)
 
 npm test              # BFF unit tests (node:test, no network)
 
