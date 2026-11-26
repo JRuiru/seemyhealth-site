@@ -21,9 +21,11 @@ const chat: Message[] = [
     from: 'us',
     image: `${CF_IMG}/fitness-ring-portrait/public`,
     alt: 'A coach in a training vest staring straight at you',
-    // A muted loop in a season that has one; the still stays for the rest of the year, and in a
-    // season with no clip (Thanksgiving)
-    seasonal: { halloween: { clip: '/media/coach-halloween', alt: 'The coach dressed as a vampire, eyeing your tracker, then grinning' } },
+    // A muted loop in a season that has one; the still stays for the rest of the year
+    seasonal: {
+      halloween: { clip: '/media/coach-halloween', alt: 'The coach dressed as a vampire, eyeing your tracker, then grinning' },
+      thanksgiving: { clip: '/media/coach-thanksgiving', alt: 'The coach at a Thanksgiving table biting a drumstick, freezing at your tracker, then raising the drumstick in a toast' },
+    },
   },
   { from: 'us', text: 'Cool. Keep it.', seasonal: { thanksgiving: 'Cool. Pull up a chair.' } },
   { from: 'us', text: '(for now)', aside: true, seasonal: { thanksgiving: "(there's room)" } },
