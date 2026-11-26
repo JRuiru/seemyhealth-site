@@ -1,0 +1,62 @@
+---
+// An expert's, a centre's or a service's page, shared by link ("Share via link" in the app), opened
+// without the app: often a friend who has never had it. One job, as a shared recipe's page: get the
+// app, which opens what was shared after install (deferred links). Nothing previews these publicly
+// yet, so the page never names the expert, the centre or the service: no name is read from the
+// address, and the profile card in the art is blank. "Already have it? Open in the app" is the same
+// same-address link every links page has (OpenInApp).
+import KindIcon from '../components/KindIcon.astro';
+import OpenInApp from '../components/OpenInApp.astro';
+import AppStoreButtons from '../../src/components/AppStoreButtons.astro';
+import StoreName from '../../src/components/StoreName.astro';
+import { CF_IMG, KIND_COPY } from '../../workers/links/src/catalogue';
+interface Props { kind: 'expert' | 'centre' | 'service' }
+const { kind } = Astro.props;
+const c = KIND_COPY[kind];
+const ALT = {
+  expert: 'An expert greeting a client',
+  centre: 'Someone finding centres near them on a map',
+  service: 'An expert seeing a client on a video call',
+} as const;
+// What the blank card stands for: who it is, where it is, or what it is and who offers it.
+const CARD = {
+  expert: { label: 'Expert', rows: 2 },
+  centre: { label: 'Centre', rows: 3 },
+  service: { label: 'Service', rows: 3 },
+} as const;
+const card = CARD[kind];
+---
+
+<section id="get" class="relative min-h-[92vh] flex items-end pb-16 sm:pb-20 pt-28 overflow-hidden">
+  <div class="absolute inset-0">
+    <img src={`${CF_IMG}/${c.photo}/public`} alt={ALT[kind]} class="w-full h-full object-cover" fetchpriority="high" />
+    <div class="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/60 to-brand-black/10"></div>
+  </div>
+  <div class="relative max-w-3xl mx-auto px-6 lg:px-8 w-full">
+    <div class="backdrop-blur-xl bg-white/[0.04] border border-white/[0.08] rounded-3xl px-6 py-8 sm:px-12 sm:py-12 shadow-2xl shadow-black/20 text-center">
+      <p class="flex items-center justify-center gap-2.5 text-[11px] uppercase tracking-[4px] text-white/55 mb-5 link-rise">
+        <KindIcon icon="providers" />
+        <span>{c.eyebrow}</span>
+      </p>
+      <div class="mx-auto mb-6 w-56 rounded-2xl bg-brand-black/70 border border-white/10 p-4 text-left link-rise link-rise-2" aria-hidden="true">
+        <div class="flex items-center gap-3 mb-3">
+          <span class:list={['w-10 h-10 shrink-0 border border-dashed border-white/25 bg-white/[0.04] flex items-center justify-center text-white/40 font-display', kind === 'expert' ? 'rounded-full' : 'rounded-xl']}>?</span>
+          <span class="flex-1">
+            <span class="block h-2.5 w-24 rounded-full bg-white/15 mb-1.5"></span>
+            <span class="block text-[10px] uppercase tracking-[2px] text-green-300/70">{card.label}</span>
+          </span>
+        </div>
+        {Array.from({ length: card.rows }, () => <span class="block h-2 rounded-full bg-white/[0.07] mb-2 last:mb-0"></span>)}
+      </div>
+      <h1 class="font-display text-4xl sm:text-6xl font-300 uppercase leading-[0.95] mb-5 text-balance link-rise link-rise-2">
+        {c.title}<br /> <span class="font-500">{c.bold}</span>
+      </h1>
+      <p class="text-brand-gray-400 sm:text-lg leading-relaxed max-w-xl mx-auto mb-8 text-pretty link-rise link-rise-3">{c.sentence}</p>
+      <AppStoreButtons class="justify-center" />
+      <StoreName class="justify-center mt-5" />
+      <p class="text-[12px] text-white/30 mt-2 mb-10">Free to download. Premium free for two weeks.</p>
+      <p class="text-[11px] uppercase tracking-[4px] text-brand-gray-500 mb-5">Already have it?</p>
+      <OpenInApp />
+    </div>
+  </div>
+</section>

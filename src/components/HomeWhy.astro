@@ -5,30 +5,57 @@
 // its calm screen, which hands over to the next section.
 // The scene is hosted by Spline (prod.spline.design); it goes live only when someone presses
 // Update in Spline's Export panel.
-// At Halloween (src/lib/season.ts) the script sets data-season and the copy swaps, and the scene
-// reads the same attribute to raise its moon and bats. ?season=halloween previews it any day.
+// In season (src/lib/season.ts: Halloween, then Thanksgiving) the script sets data-season and the
+// copy swaps: the default copy hides for any season, and each season's copy shows only for its own.
+// The scene reads the same attribute to dress itself: at Halloween a moon, bats and a pumpkin, at
+// Thanksgiving a harvest moon, falling leaves and a harvest pumpkin. ?season=halloween and
+// ?season=thanksgiving preview them any day.
 import StoreName from './StoreName.astro';
+import type { Season } from '../lib/season';
 
-const SCENE_URL = 'https://prod.spline.design/XKs8dXyyQ1ZSgadg/scene.splinecode';
+const SCENE_URL = 'https://prod.spline.design/VH7F8v2FqDi-SHs5/scene.splinecode';
 
 // Where the presented phone sends people. The store listings are not linked yet, so both badges go
 // to the App page until they are.
 const APP_STORE_URL = '/app';
 const GOOGLE_PLAY_URL = '/app';
 
-const captions = [
+type Line = { title: string; text: string };
+type Caption = Line & { beat: 'busy' | 'spin' | 'present'; seasonal: Record<Season, Line> };
+
+const captions: Caption[] = [
   {
     beat: 'busy',
     title: 'So this is your phone, huh?', text: '16 apps. 250 notifications. Not one of them talks to the others.',
-    spooky: { title: 'Spooky phone you’ve got there.', text: '16 apps. 250 notifications. All rattling their chains, and not one of them talks to the others.' },
+    seasonal: {
+      halloween: { title: 'Spooky phone you’ve got there.', text: '16 apps. 250 notifications. All rattling their chains, and not one of them talks to the others.' },
+      thanksgiving: { title: 'That’s quite a plate you’ve got.', text: '16 apps. 250 notifications. Piled high like a holiday buffet, and not one of them talks to the others.' },
+    },
   },
-  { beat: 'spin', title: 'What if you just… let go?', text: '', spooky: { title: 'Poof! Watch them vanish.', text: '' } },
+  {
+    beat: 'spin', title: 'What if you just… let go?', text: '',
+    seasonal: {
+      halloween: { title: 'Poof! Watch them vanish.', text: '' },
+      thanksgiving: { title: 'Time to clear the table.', text: '' },
+    },
+  },
   {
     beat: 'present',
     title: 'One app. All of you.', text: 'Sleep, heart, meals and movement, every trend in one place.',
-    spooky: { title: 'One app. No ghosts.', text: 'Sleep, heart, meals and movement, every trend in one place. Nothing lurking in the corners.' },
+    seasonal: {
+      halloween: { title: 'One app. No ghosts.', text: 'Sleep, heart, meals and movement, every trend in one place. Nothing lurking in the corners.' },
+      thanksgiving: { title: 'One app. All the trimmings.', text: 'Sleep, heart, meals and movement, every trend in one place. Now that’s something to be thankful for.' },
+    },
   },
 ];
+
+// Each season's copy shows only under its own data-season. Written out whole, so Tailwind sees
+// every class.
+const SEASON_SHOWS: Record<Season, string> = {
+  halloween: 'hidden group-data-[season=halloween]:block',
+  thanksgiving: 'hidden group-data-[season=thanksgiving]:block',
+};
+const SEASONS = Object.keys(SEASON_SHOWS) as Season[];
 ---
 
 <section class="group relative bg-brand-black h-[220vh]" data-why>
@@ -45,20 +72,28 @@ const captions = [
 
     <!-- Heading -->
     <div class="absolute inset-x-0 top-0 pt-20 sm:pt-24 lg:pt-28 px-6 text-center pointer-events-none" data-why-chrome>
-      <!-- At Halloween the heading answers itself once the phone presents (data-calm): the two
-           lines share one grid cell and cross-fade -->
-      <p class="text-[11px] uppercase tracking-[4px] text-brand-gray-500 group-data-[season=halloween]:text-[#ff8a2a] mb-3">
-        <span class="group-data-[season=halloween]:hidden">Be Honest</span>
+      <!-- In season the heading answers itself once the phone presents (data-calm): the two
+           lines share one grid cell and cross-fade. The default hides for any season. -->
+      <p class="text-[11px] uppercase tracking-[4px] text-brand-gray-500 group-data-[season=halloween]:text-[#ff8a2a] group-data-[season=thanksgiving]:text-[#e39b3a] mb-3">
+        <span class="group-data-[season]:hidden">Be Honest</span>
         <span class="hidden group-data-[season=halloween]:inline-grid justify-items-center">
           <span class="[grid-area:1/1] transition-opacity duration-500 group-data-[calm]:opacity-0">Trick or Treat</span>
           <span class="[grid-area:1/1] opacity-0 transition-opacity duration-500 group-data-[calm]:opacity-100">Treat</span>
         </span>
+        <span class="hidden group-data-[season=thanksgiving]:inline-grid justify-items-center">
+          <span class="[grid-area:1/1] transition-opacity duration-500 group-data-[calm]:opacity-0">Pass the Apps</span>
+          <span class="[grid-area:1/1] opacity-0 transition-opacity duration-500 group-data-[calm]:opacity-100">Thankful</span>
+        </span>
       </p>
       <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-300 uppercase leading-[0.95]">
-        <span class="block group-data-[season=halloween]:hidden">How many health apps<br /><span class="font-500">are you juggling?</span></span>
+        <span class="block group-data-[season]:hidden">How many health apps<br /><span class="font-500">are you juggling?</span></span>
         <span class="hidden group-data-[season=halloween]:grid justify-items-center">
           <span class="[grid-area:1/1] transition-opacity duration-500 group-data-[calm]:opacity-0">How many health apps<br /><span class="font-500">are haunting you?</span></span>
           <span class="[grid-area:1/1] opacity-0 transition-opacity duration-500 group-data-[calm]:opacity-100">Boo-bye, clutter.<br /><span class="font-500">Ghost free at last.</span></span>
+        </span>
+        <span class="hidden group-data-[season=thanksgiving]:grid justify-items-center">
+          <span class="[grid-area:1/1] transition-opacity duration-500 group-data-[calm]:opacity-0">How many health apps<br /><span class="font-500">are on your plate?</span></span>
+          <span class="[grid-area:1/1] opacity-0 transition-opacity duration-500 group-data-[calm]:opacity-100">Plate cleared.<br /><span class="font-500">Room for pie.</span></span>
         </span>
       </h2>
     </div>
@@ -76,14 +111,16 @@ const captions = [
           ]}
           data-why-caption={c.beat}
         >
-          <div class="group-data-[season=halloween]:hidden">
+          <div class="group-data-[season]:hidden">
             <p class="font-display text-xl sm:text-3xl font-400 uppercase leading-tight">{c.title}</p>
             {c.text && <p class="mt-2 text-sm sm:text-base text-brand-gray-400 max-w-md mx-auto">{c.text}</p>}
           </div>
-          <div class="hidden group-data-[season=halloween]:block">
-            <p class="font-display text-xl sm:text-3xl font-400 uppercase leading-tight">{c.spooky.title}</p>
-            {c.spooky.text && <p class="mt-2 text-sm sm:text-base text-brand-gray-400 max-w-md mx-auto">{c.spooky.text}</p>}
-          </div>
+          {SEASONS.map((season) => (
+            <div class={SEASON_SHOWS[season]}>
+              <p class="font-display text-xl sm:text-3xl font-400 uppercase leading-tight">{c.seasonal[season].title}</p>
+              {c.seasonal[season].text && <p class="mt-2 text-sm sm:text-base text-brand-gray-400 max-w-md mx-auto">{c.seasonal[season].text}</p>}
+            </div>
+          ))}
           <!-- Get the app, under the presented phone. The official badges, unaltered: Google's image
                carries its own clear space (the badge is 168 of its 250px height), so it is drawn
                taller and that space trimmed with negative margins, to stand as tall as Apple's. -->

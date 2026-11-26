@@ -81,17 +81,40 @@ export const KIND_COPY = {
   },
   care: {
     eyebrow: 'Appointments', title: 'Your Care,', bold: 'in One Place',
-    sentence: 'Appointments and messages with your practice only open in the SeeMyHealth app, so your details never show up here.',
+    sentence: 'Appointments, sessions, forms and messages with your experts only open in the SeeMyHealth app, so your details never show up here.',
     pageTitle: 'Appointments on SeeMyHealth', layout: 'split', photo: 'provider-appointments', accent: GREEN,
+  },
+  team: {
+    eyebrow: 'Your team', title: 'Your Experts,', bold: 'On Your Side',
+    sentence: 'Your team, what they share with you and the forms they ask you to fill in only open in the SeeMyHealth app.',
+    pageTitle: 'Your Team on SeeMyHealth', layout: 'split', photo: 'provider-hero-tablet', accent: GREEN,
+  },
+  // Shared links (an expert's, a centre's or a service's page, "Share via link" in the app), sent to
+  // friends who may not have the app. Nothing previews them publicly yet, so the page names nothing:
+  // it says what the link leads to and gets the app, which opens it after install.
+  expert: {
+    eyebrow: 'Shared expert', title: 'An Expert', bold: 'Worth Meeting',
+    sentence: "Get SeeMyHealth to see who they are, what they offer and when they're free. We'll take you straight there after you install.",
+    pageTitle: 'An Expert Shared on SeeMyHealth', layout: 'fullBleed', photo: 'bp-doctor-sharing', accent: GREEN,
+  },
+  centre: {
+    eyebrow: 'Shared centre', title: 'A Centre', bold: 'Worth a Visit',
+    sentence: "Get SeeMyHealth to see the centre, its experts and what they offer, then book when you're ready. We'll take you straight there after you install.",
+    pageTitle: 'A Centre Shared on SeeMyHealth', layout: 'fullBleed', photo: 'provider-multi-location', accent: GREEN,
+  },
+  service: {
+    eyebrow: 'Shared service', title: 'Something', bold: 'Worth Booking',
+    sentence: "Get SeeMyHealth to see the service, every expert who offers it and when they're free. We'll take you straight there after you install.",
+    pageTitle: 'A Service Shared on SeeMyHealth', layout: 'fullBleed', photo: 'provider-video-consult', accent: GREEN,
   },
   checkIn: {
     eyebrow: 'Check in', title: "You've", bold: 'Arrived',
-    sentence: "This code checks you in at your practice through the SeeMyHealth app. Open it to let them know you're here.",
+    sentence: "Checking in at your practice, and your place in its queue, happen in the SeeMyHealth app. Open it to let them know you're here.",
     pageTitle: 'Check In with SeeMyHealth', layout: 'split', photo: 'provider-payments', accent: GREEN,
   },
   billing: {
     eyebrow: 'Billing', title: 'Your Billing,', bold: 'Sorted',
-    sentence: 'Payments, packages and refunds live in the SeeMyHealth app, where only you can see them.',
+    sentence: 'Payments, packages, refunds and disputes live in the SeeMyHealth app, where only you can see them.',
     pageTitle: 'Billing on SeeMyHealth', layout: 'quiet', accent: VIOLET,
   },
   health: {
@@ -106,7 +129,7 @@ export const KIND_COPY = {
   },
   devices: {
     eyebrow: 'Devices', title: 'Your Devices', bold: 'Are Waiting',
-    sentence: 'Open SeeMyHealth to see your devices and how each one is syncing.',
+    sentence: 'Open SeeMyHealth to set up a device, or to see yours and how each one is syncing.',
     pageTitle: 'Devices on SeeMyHealth', layout: 'split', photo: 'ring-aurora-phantom-multi', accent: ORANGE,
   },
   notifications: {
@@ -142,7 +165,7 @@ export type PaymentState = keyof typeof PAYMENT_COPY;
 
 // ---- Invitations ---------------------------------------------------------------------------------
 // The kind comes from the restricted preview. Only a public group or a public challenge ever has a
-// name: everything else is generic, and a family invite never names anybody or anything.
+// name: everything else is generic, and a family or session invite never names anybody or anything.
 
 export const INVITE_COPY = {
   group: {
@@ -164,6 +187,14 @@ export const INVITE_COPY = {
     eyebrow: 'Family invite', title: "You've Been Invited", bold: 'to Share with Family',
     sentence: 'Open the invite in SeeMyHealth to see who it is from. Joining shares nothing about your health until you choose.',
     pageTitle: "You've Been Invited to Share with Family", layout: 'fullBleed', photo: 'family-grandma', accent: AMBER,
+  },
+  // A place in somebody's group session, emailed to someone who may have no account yet (cmh-golang
+  // guests, single-use, until the session starts). Always generic: the preview never names the
+  // session, the expert or who sent it.
+  session: {
+    eyebrow: 'Session invite', title: "You've Been Invited", bold: 'to a Session',
+    sentence: "Open the invite in SeeMyHealth to see when it is and who it's with, then take your place. Opening it never signs you up.",
+    pageTitle: "You're Invited to a Session on SeeMyHealth", layout: 'split', photo: 'ring-yoga', accent: GREEN,
   },
 } satisfies Record<string, Copy>;
 

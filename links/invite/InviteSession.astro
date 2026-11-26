@@ -1,0 +1,43 @@
+---
+// A session invite: a place in somebody's group session, sent by email to someone who may not have
+// the app yet. The restricted preview is always generic for a session, so the page never names the
+// session, the expert, the time or who sent it: a ticket with its details blank, and one seat kept.
+import KindIntro from '../components/KindIntro.astro';
+import OpenInApp from '../components/OpenInApp.astro';
+import { CF_IMG, INVITE_COPY, INVITE_STATE_COPY } from '../../workers/links/src/catalogue';
+import { isState, type InviteVariant } from './variants';
+interface Props { variant: InviteVariant }
+const { variant } = Astro.props;
+const c = INVITE_COPY.session;
+const state = isState(variant) ? INVITE_STATE_COPY[variant] : undefined;
+const seats = [0, 1, 2, 3, 4];
+---
+
+<section class="pt-32 pb-20 sm:pt-40 sm:pb-28 relative overflow-hidden">
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,197,94,0.10),transparent_60%)] pointer-events-none" aria-hidden="true"></div>
+  <div class="relative max-w-5xl mx-auto px-6 lg:px-8 grid md:grid-cols-[0.9fr_1.1fr] gap-12 items-center">
+    <div class:list={['relative link-rise', state && 'opacity-40 grayscale']}>
+      <div class="rounded-[40px] overflow-hidden aspect-[4/5] border border-white/10 shadow-2xl shadow-green-900/20">
+        <img src={`${CF_IMG}/${c.photo}/public`} alt="Someone settling into a yoga session" class="w-full h-full object-cover" />
+      </div>
+      <div class="absolute -bottom-8 -right-2 sm:-right-8 w-64 rounded-2xl bg-brand-black/85 backdrop-blur-xl border border-white/10 p-4 shadow-2xl" aria-hidden="true">
+        <p class="text-[11px] uppercase tracking-[2px] text-white/50 mb-3">Group session</p>
+        <div class="flex items-center gap-3 rounded-xl bg-white/[0.05] px-3 py-2 mb-3">
+          <span class="font-display text-lg font-500 tabular-nums">--:--</span>
+          <span class="flex-1 h-2 rounded-full bg-white/10"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          {seats.map((i) => i === 2
+            ? <span class="w-7 h-7 rounded-full bg-green-500/80 text-brand-black flex items-center justify-center text-[9px] font-semibold uppercase">You</span>
+            : <span class="w-7 h-7 rounded-full bg-white/[0.08] border border-white/10"></span>)}
+        </div>
+      </div>
+    </div>
+    <div>
+      {state
+        ? <KindIntro eyebrow={c.eyebrow} title={state.title} sentence={state.sentence} icon="providers" align="left" />
+        : <KindIntro eyebrow={c.eyebrow} title={c.title} bold={c.bold} sentence={c.sentence} icon="providers" align="left" />}
+      <OpenInApp align="left" class="mt-10" />
+    </div>
+  </div>
+</section>

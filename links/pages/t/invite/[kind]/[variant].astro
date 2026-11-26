@@ -6,6 +6,7 @@ import InviteGroup from '../../../../invite/InviteGroup.astro';
 import InviteChallenge from '../../../../invite/InviteChallenge.astro';
 import InviteFriend from '../../../../invite/InviteFriend.astro';
 import InviteFamily from '../../../../invite/InviteFamily.astro';
+import InviteSession from '../../../../invite/InviteSession.astro';
 import { INVITE_VARIANTS, isState, type InviteVariant } from '../../../../invite/variants';
 import { INVITE_COPY, INVITE_STATE_COPY, type InviteKind } from '../../../../../workers/links/src/catalogue';
 
@@ -17,7 +18,7 @@ export function getStaticPaths() {
 
 const kind = Astro.params.kind as InviteKind;
 const variant = Astro.params.variant as InviteVariant;
-const DESIGNS = { group: InviteGroup, challenge: InviteChallenge, friend: InviteFriend, family: InviteFamily };
+const DESIGNS = { group: InviteGroup, challenge: InviteChallenge, friend: InviteFriend, family: InviteFamily, session: InviteSession };
 const Design = DESIGNS[kind];
 const copy = INVITE_COPY[kind];
 const state = isState(variant) ? INVITE_STATE_COPY[variant] : undefined;

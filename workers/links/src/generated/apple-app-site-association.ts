@@ -146,6 +146,54 @@ export const APPLE_APP_SITE_ASSOCIATION = {
             "comment": "billing: billing"
           },
           {
+            "/": "/disputes/*",
+            "comment": "dispute: a dispute the client raised: where it stands, the offer, the decision"
+          },
+          {
+            "/": "/my-packages/*",
+            "comment": "myPackage: a package the client owns: its page"
+          },
+          {
+            "/": "/my-team",
+            "comment": "myTeam: the Experts home: the client's team"
+          },
+          {
+            "/": "/my-team/items/*",
+            "comment": "teamItem: something an expert on the team shared"
+          },
+          {
+            "/": "/my-team/forms/*",
+            "comment": "teamForm: a form an expert asked for, to fill in; sent or gone, the form says so"
+          },
+          {
+            "/": "/queue/*",
+            "comment": "queueTicket: the client's place in a walk-in queue"
+          },
+          {
+            "/": "/session-invites/*",
+            "comment": "sessionInvite: an invitation to a group session"
+          },
+          {
+            "/": "/time-alerts/*",
+            "comment": "timeAlert: the time that opened up for an alert: booking it, held when it opens"
+          },
+          {
+            "/": "/centres/*/documents",
+            "comment": "centreDocuments: a centre's documents to read and sign"
+          },
+          {
+            "/": "/experts/*",
+            "comment": "expert: an expert's page; not found when they are hidden or blocked"
+          },
+          {
+            "/": "/centres/*",
+            "comment": "centre: a centre's page; not found when it is hidden"
+          },
+          {
+            "/": "/services/*",
+            "comment": "service: a service at a centre and every expert there who offers it"
+          },
+          {
             "/": "/home",
             "comment": "home: Home"
           },
@@ -168,6 +216,14 @@ export const APPLE_APP_SITE_ASSOCIATION = {
           {
             "/": "/devices",
             "comment": "devices: devices"
+          },
+          {
+            "/": "/devices/claims/*",
+            "comment": "deviceClaim: a device the person owns, by its claim: who tried to set it up, and the answer"
+          },
+          {
+            "/": "/devices/setup/*",
+            "comment": "deviceSetup: a device kind's setup"
           },
           {
             "/": "/r/*",

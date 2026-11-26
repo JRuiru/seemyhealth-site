@@ -1,0 +1,32 @@
+---
+// Your team: the experts a client works with, and what they share (meal plans, exercises, goals).
+// A row of blank faces and a shared item with its title blank: the page never knows whose team it is
+// or what was shared, so it shows neither.
+import KindIntro from '../components/KindIntro.astro';
+import OpenInApp from '../components/OpenInApp.astro';
+import { CF_IMG, KIND_COPY } from '../../workers/links/src/catalogue';
+const c = KIND_COPY.team;
+---
+
+<section class="pt-32 pb-20 sm:pt-40 sm:pb-28">
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+    <div>
+      <KindIntro eyebrow={c.eyebrow} title={c.title} bold={c.bold} sentence={c.sentence} icon="providers" align="left" />
+      <OpenInApp align="left" class="mt-10" />
+    </div>
+    <div class="relative link-rise">
+      <img src={`${CF_IMG}/${c.photo}/public`} alt="An expert putting together a plan on a tablet" class="rounded-[28px] w-full aspect-[4/3] object-cover opacity-80" />
+      <div class="absolute -bottom-8 -left-2 sm:-left-8 w-64 rounded-2xl bg-brand-black/85 backdrop-blur-xl border border-white/10 p-4 shadow-2xl" aria-hidden="true">
+        <p class="text-[11px] uppercase tracking-[2px] text-white/50 mb-3">Your team</p>
+        <div class="flex -space-x-2 mb-4">
+          {[0, 1, 2].map(() => <span class="w-9 h-9 rounded-full bg-white/[0.08] border-2 border-brand-black"></span>)}
+        </div>
+        <p class="text-[11px] uppercase tracking-[2px] text-white/50 mb-2">From your team</p>
+        <div class="flex items-center gap-3 rounded-xl bg-white/[0.05] px-3 py-2">
+          <span class="w-6 h-6 rounded-md bg-green-500/70"></span>
+          <span class="flex-1 h-2 rounded-full bg-white/10"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

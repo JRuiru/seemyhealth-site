@@ -8,7 +8,9 @@
 
 import { PARAM_TYPES } from './generated/link-paths.ts';
 
-export type InviteKind = 'group' | 'challenge' | 'friend' | 'family';
+// session: a place in somebody's group session, emailed to someone who may have no account yet. Its
+// preview is always generic (target null), like family's.
+export type InviteKind = 'group' | 'challenge' | 'friend' | 'family' | 'session';
 export type InviteStatus = 'active' | 'expired' | 'revoked' | 'used_up';
 
 export interface PublicTarget {
@@ -23,7 +25,7 @@ export type PreviewOutcome =
   | { outcome: 'unavailable' };
 
 const TOKEN = new RegExp(PARAM_TYPES.inviteToken);
-const KINDS: readonly string[] = ['group', 'challenge', 'friend', 'family'];
+const KINDS: readonly string[] = ['group', 'challenge', 'friend', 'family', 'session'];
 const STATUSES: readonly string[] = ['active', 'expired', 'revoked', 'used_up'];
 
 export const isInviteToken = (s: string) => TOKEN.test(s);

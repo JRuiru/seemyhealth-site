@@ -19,6 +19,10 @@ export const PAGE_KINDS = [
   'messages',
   'call',
   'care',
+  'team',
+  'expert',
+  'centre',
+  'service',
   'checkIn',
   'payment',
   'billing',
@@ -68,9 +72,26 @@ export const PAGE_KIND_BY_PATH: Record<string, PageKind> = {
   appointments: 'care',
   appointment: 'care',
   enquiry: 'care',
+  sessionInvite: 'care',
+  centreDocuments: 'care',
+  // A place opened up for a time alert is booked like an appointment.
+  timeAlert: 'care',
+  myTeam: 'team',
+  teamItem: 'team',
+  teamForm: 'team',
+  // Shared from an expert's, a centre's or a service's page ("Share via link"), often to somebody
+  // without the app. Nothing previews them publicly yet, so each is a get-the-app page that names
+  // nothing: never a name read from the address.
+  expert: 'expert',
+  centre: 'centre',
+  service: 'service',
   practice: 'checkIn',
+  // A place in a walk-in queue is arriving, as checking in is: reception calls you from it.
+  queueTicket: 'checkIn',
   paymentsReturn: 'payment',
   billing: 'billing',
+  myPackage: 'billing',
+  dispute: 'billing',
 
   home: 'health',
   health: 'health',
@@ -78,6 +99,8 @@ export const PAGE_KIND_BY_PATH: Record<string, PageKind> = {
   goal: 'health',
   mood: 'mood',
   devices: 'devices',
+  deviceClaim: 'devices',
+  deviceSetup: 'devices',
   recipeShare: 'recipeShare',
 
   notifications: 'notifications',
@@ -105,6 +128,10 @@ export const KIND_ICON: Partial<Record<PageKind, KindIcon>> = {
   messages: 'community',
   call: 'providers',
   care: 'providers',
+  team: 'providers',
+  expert: 'providers',
+  centre: 'providers',
+  service: 'providers',
   checkIn: 'providers',
   payment: 'providers',
   billing: 'providers',

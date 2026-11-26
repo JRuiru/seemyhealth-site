@@ -1,6 +1,7 @@
 ---
 // For somebody who already owns a tracker, told as a chat: we ask, they answer, the coach stares,
-// and we come round with an aside or two. Then two options: bring the tracker's data in through the
+// and we come round with an aside or two. In a season (src/lib/season.ts) the thread, the line under
+// it and the wink take that season's words where it has them. Then two options: bring the tracker's data in through the
 // phone's health store, or fill what a wrist can't measure with our devices. Then the wink: both.
 import HealthPlatformBadges from './HealthPlatformBadges.astro';
 import type { Season } from '../lib/season';
@@ -10,24 +11,34 @@ const CF_IMG = "https://imagedelivery.net/NnC2JvU8j4bgBbmedVhjJg";
 // The thread, in order. `us` is SeeMyHealth, `you` the visitor; an aside is a smaller, quieter
 // afterthought; the image is the coach, sent as a message.
 type Message =
-  | { from: 'us' | 'you'; text: string; aside?: boolean }
-  | { from: 'us'; image: string; alt: string; seasonal?: Record<Season, { clip: string; alt: string }> };
+  | { from: 'us' | 'you'; text: string; aside?: boolean; seasonal?: Partial<Record<Season, string>> }
+  | { from: 'us'; image: string; alt: string; seasonal?: Partial<Record<Season, { clip: string; alt: string }>> };
 const chat: Message[] = [
-  { from: 'us', text: 'Hang on.' },
-  { from: 'us', text: 'You already have a fitness tracker?' },
+  { from: 'us', text: 'Hang on.', seasonal: { thanksgiving: 'Hold the gravy.' } },
+  { from: 'us', text: 'You already have a fitness tracker?', seasonal: { thanksgiving: 'You brought your own fitness tracker?' } },
   { from: 'you', text: 'Um… yes?' },
   {
     from: 'us',
     image: `${CF_IMG}/fitness-ring-portrait/public`,
     alt: 'A coach in a training vest staring straight at you',
-    // A muted loop in season; the still stays for the rest of the year
+    // A muted loop in a season that has one; the still stays for the rest of the year, and in a
+    // season with no clip (Thanksgiving)
     seasonal: { halloween: { clip: '/media/coach-halloween', alt: 'The coach dressed as a vampire, eyeing your tracker, then grinning' } },
   },
-  { from: 'us', text: 'Cool. Keep it.' },
-  { from: 'us', text: '(for now)', aside: true },
-  { from: 'us', text: "Seriously, we're not mad." },
-  { from: 'us', text: '(or are we?)', aside: true },
+  { from: 'us', text: 'Cool. Keep it.', seasonal: { thanksgiving: 'Cool. Pull up a chair.' } },
+  { from: 'us', text: '(for now)', aside: true, seasonal: { thanksgiving: "(there's room)" } },
+  { from: 'us', text: "Seriously, we're not mad.", seasonal: { thanksgiving: 'Seriously, the more the merrier.' } },
+  { from: 'us', text: '(or are we?)', aside: true, seasonal: { thanksgiving: "(we're still eyeing your plate)" } },
 ];
+// The lines under the thread and the wink, by season. A season with none keeps the year's.
+const afterText: { text: string; seasonal: Partial<Record<Season, string>> } = {
+  text: "You've got two ways to play this. Pick one.",
+  seasonal: { thanksgiving: 'Two ways to fill your plate. Pick one.' },
+};
+const wink: { lead: string; line: string; seasonal: Partial<Record<Season, { lead: string; line: string }>> } = {
+  lead: 'Or both.', line: "We won't tell your watch.",
+  seasonal: { thanksgiving: { lead: 'Or both.', line: 'Seconds are allowed.' } },
+};
 const chatText = chat.map((m) => ('text' in m ? m.text : '')).join(' ');
 
 const options = [
@@ -89,6 +100,7 @@ const options = [
                 : "self-start rounded-bl-md bg-white/[0.07] backdrop-blur-xl border-white/10 px-5 py-3.5 sm:px-6 sm:py-4 font-display text-2xl sm:text-4xl font-300 uppercase leading-tight",
           ]}
           data-connect-msg={m.from}
+          data-seasonal={m.seasonal ? JSON.stringify(m.seasonal) : undefined}
         >
           {m.text}
         </p>
@@ -101,8 +113,8 @@ const options = [
           <span class="w-2 h-2 rounded-full bg-current animate-bounce"></span>
         </span>
       </p>
-      <p class="mt-6 text-center text-brand-gray-400 leading-relaxed opacity-0 transition duration-700" data-connect-after>
-        You've got two ways to play this. Pick one.
+      <p class="mt-6 text-center text-brand-gray-400 leading-relaxed opacity-0 transition duration-700" data-connect-after data-seasonal={JSON.stringify(afterText.seasonal)}>
+        {afterText.text}
       </p>
     </div>
     </div>
@@ -144,9 +156,9 @@ const options = [
         class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover object-top border border-white/15"
         loading="lazy"
       />
-      <p class="font-display text-2xl sm:text-4xl font-300 uppercase leading-tight">
-        Or both.<br />
-        <span class="font-500">We won't tell your watch.</span>
+      <p class="font-display text-2xl sm:text-4xl font-300 uppercase leading-tight" data-connect-wink data-seasonal={JSON.stringify(wink.seasonal)}>
+        <span data-wink-lead>{wink.lead}</span><br />
+        <span class="font-500" data-wink-line>{wink.line}</span>
       </p>
     </div>
   </div>
@@ -158,6 +170,29 @@ const options = [
   // In season, the coach's still gives way to that season's clip, which plays from the moment
   // its bubble lands
   const season = currentSeason();
+
+  // In season, the thread, the line under it and the wink take that season's words, before the
+  // thread measures its height. The chat's spoken label follows.
+  if (season) {
+    const seasonal = (el: HTMLElement) => (el.dataset.seasonal ? JSON.parse(el.dataset.seasonal)[season] : undefined);
+    document.querySelectorAll<HTMLElement>("[data-connect-msg][data-seasonal], [data-connect-after]").forEach((el) => {
+      const text = seasonal(el);
+      if (typeof text === "string") el.textContent = text;
+    });
+    document.querySelectorAll<HTMLElement>("[data-connect-wink]").forEach((el) => {
+      const words = seasonal(el);
+      if (!words) return;
+      const lead = el.querySelector<HTMLElement>("[data-wink-lead]");
+      const line = el.querySelector<HTMLElement>("[data-wink-line]");
+      if (lead) lead.textContent = words.lead;
+      if (line) line.textContent = words.line;
+    });
+    document.querySelectorAll<HTMLElement>("[data-connect-chat]").forEach((chat) => {
+      const said = Array.from(chat.querySelectorAll<HTMLElement>("[data-connect-msg]")).map((m) => m.textContent?.trim() ?? "");
+      chat.setAttribute("aria-label", said.filter(Boolean).join(" "));
+    });
+  }
+
   document.querySelectorAll<HTMLVideoElement>("[data-connect-clip]").forEach((clip) => {
     if (clip.dataset.connectClip !== season) return;
     clip.parentElement?.querySelector("[data-connect-still]")?.classList.add("hidden");

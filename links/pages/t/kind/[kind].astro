@@ -15,6 +15,8 @@ import Family from '../../../kinds/Family.astro';
 import Messages from '../../../kinds/Messages.astro';
 import Call from '../../../kinds/Call.astro';
 import Care from '../../../kinds/Care.astro';
+import Team from '../../../kinds/Team.astro';
+import ExpertsShare from '../../../kinds/ExpertsShare.astro';
 import CheckIn from '../../../kinds/CheckIn.astro';
 import Billing from '../../../kinds/Billing.astro';
 import Health from '../../../kinds/Health.astro';
@@ -26,17 +28,23 @@ export function getStaticPaths() {
   return FALLBACK_KINDS.map((kind) => ({ params: { kind } }));
 }
 
-const DESIGNS: Record<FallbackKind, typeof Group> = {
+// The shared kinds (an expert's, a centre's or a service's page) are one design: a get-the-app page
+// with the store buttons up top, so they leave out the panel underneath, as a shared recipe does.
+const SHARED = ['expert', 'centre', 'service'] as const;
+type SharedKind = (typeof SHARED)[number];
+const isShared = (k: string): k is SharedKind => (SHARED as readonly string[]).includes(k);
+
+const DESIGNS: Record<Exclude<FallbackKind, SharedKind>, typeof Group> = {
   group: Group, groupManage: GroupManage, event: Event, challenge: Challenge, awards: Awards, post: Post,
-  people: People, family: Family, messages: Messages, call: Call, care: Care, checkIn: CheckIn, billing: Billing,
+  people: People, family: Family, messages: Messages, call: Call, care: Care, team: Team, checkIn: CheckIn, billing: Billing,
   health: Health, mood: Mood, devices: Devices, notifications: Notifications,
 };
 
 const kind = Astro.params.kind as Exclude<PageKind, 'invite' | 'connection' | 'payment' | 'recipeShare'>;
 const copy = KIND_COPY[kind];
-const Design = DESIGNS[kind];
+const Design = isShared(kind) ? undefined : DESIGNS[kind];
 ---
 
-<LinkLayout title={copy.pageTitle} description={copy.sentence} ogImage={`/og/kind-${kind}.jpg`} ogImageAlt={`${copy.title} ${copy.bold}`}>
-  <Design />
+<LinkLayout title={copy.pageTitle} description={copy.sentence} ogImage={`/og/kind-${kind}.jpg`} ogImageAlt={`${copy.title} ${copy.bold}`} getAppPanel={!isShared(kind)}>
+  {isShared(kind) ? <ExpertsShare kind={kind} /> : Design && <Design />}
 </LinkLayout>

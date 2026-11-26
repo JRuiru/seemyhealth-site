@@ -81,9 +81,9 @@ scripts/
 
 Every URL the backend hands out (invites, push taps, a practice's QR, the payment return) is on
 `links.seemyhealth.ai`, served by its own Worker (`workers/links`), never by this site's Pages project:
-seemyhealth.ai claims no app links and has no association files. The paths (40 today) come from cmh-golang's
+seemyhealth.ai claims no app links and has no association files. The paths (54 today) come from cmh-golang's
 `link-paths.json` (vendored as `workers/links/link-paths.json`); `src/page-kinds.ts` maps each to a
-page kind, and `npm run links:check` fails a path with no kind. `/i/{token}` (an invitation's restricted preview), `/c/{handle}` (a person's connection invite: the Worker fills in the @handle and reads nothing else) and `/r/{code}` (a recipe shared by link: the restricted recipe preview gives its name, photo and who shared it, and the page's one job is getting the app) are the three pages with content of their own; every app-only path (`web: false`) draws its kind's fallback page. The pages reuse this site's tokens and
+page kind, and `npm run links:check` fails a path with no kind. `/i/{token}` (an invitation's restricted preview), `/c/{handle}` (a person's connection invite: the Worker fills in the @handle and reads nothing else) and `/r/{code}` (a recipe shared by link: the restricted recipe preview gives its name, photo and who shared it, and the page's one job is getting the app) are the three pages with content of their own; every app-only path (`web: false`) draws its kind's fallback page. An `/i/` invite of kind `session` (a place in a group session, emailed) is always generic: the backend's preview never names it. The share links for an expert, a centre or a service (`/experts/{id}`, `/centres/{id}`, `/services/{id}`) draw get-the-app pages that name nothing (`links/kinds/ExpertsShare.astro`): the backend has no public preview for them yet, so no name is read from the address or the backend. The pages reuse this site's tokens and
 components (`links/`), and the store buttons on all three come from `src/data/app-stores.ts`. Nothing on a
 links page may log or forward its address: an `/i/` URL carries an invitation's token.
 

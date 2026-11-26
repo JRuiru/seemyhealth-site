@@ -16,7 +16,7 @@ const WORKER = join(HERE, '..');
 const LINK_PATHS = JSON.parse(readFileSync(join(WORKER, 'link-paths.json'), 'utf8'));
 const { PAGE_KIND_BY_PATH } = await import(join(WORKER, 'src', 'page-kinds.ts'));
 const { matchLinkPath, paymentState, detectPlatform } = await import(join(WORKER, 'src', 'index.ts'));
-const { parsePreview } = await import(join(WORKER, 'src', 'invite.ts'));
+const { parsePreview, shownTarget } = await import(join(WORKER, 'src', 'invite.ts'));
 const { parseRecipePreview } = await import(join(WORKER, 'src', 'recipe-share.ts'));
 const { mintCardKey, openCardKey } = await import(join(WORKER, 'src', 'og', 'card-key.ts'));
 const { playUrlWithReferrer, playUrlWithHandoff, playHrefFor, currentLink } = await import(join(WORKER, '..', '..', 'links', 'scripts', 'deferred-link.ts'));
@@ -27,6 +27,7 @@ const token = (c) => c.repeat(43);
 const TOKENS = {
   publicGroup: token('a'), privateGroup: token('b'), publicChallenge: token('c'), friend: token('d'), family: token('e'),
   expired: token('f'), revoked: token('g'), usedUp: token('h'), unknown: token('i'), broken: token('j'),
+  session: token('k'), sessionTaken: token('l'),
 };
 const PREVIEWS = {
   [TOKENS.publicGroup]: { kind: 'group', status: 'active', target: { name: 'Morning Runners', imageUrl: 'https://imagedelivery.net/NnC2JvU8j4bgBbmedVhjJg/lifestyle-friends-bar/public', memberCount: 128 } },
@@ -37,6 +38,9 @@ const PREVIEWS = {
   [TOKENS.expired]: { kind: 'challenge', status: 'expired', target: null },
   [TOKENS.revoked]: { kind: 'group', status: 'revoked', target: null },
   [TOKENS.usedUp]: { kind: 'friend', status: 'used_up', target: null },
+  // A group session's emailed place: the backend's preview is always generic (target null).
+  [TOKENS.session]: { kind: 'session', status: 'active', target: null },
+  [TOKENS.sessionTaken]: { kind: 'session', status: 'used_up', target: null },
 };
 
 // Shared recipe codes and what the stub's recipe preview answers for each.
@@ -55,6 +59,7 @@ const EXAMPLE = {
   inviteToken: TOKENS.privateGroup,
   handle: 'sam.runs_42',
   recipeLinkCode: CODES.machboos,
+  deviceKind: 'ring',
 };
 const examplePath = (p) => p.template.replace(/\{([^}]+)\}/g, (_m, name) => EXAMPLE[p.params.find((x) => x.name === name).type]);
 
@@ -222,6 +227,27 @@ describe('every link path', () => {
     assert.equal(matchLinkPath('/groups/3f1c2a4e-8b7d-4c1e-9a2b-1c2d3e4f5a6b/posts/3f1c2a4e-8b7d-4c1e-9a2b-1c2d3e4f5a6b/comments').spec.name, 'groupPostComments');
     assert.equal(matchLinkPath('/i/short'), null);
   });
+
+  test("a device's claim and a kind's setup are the devices page, and only a kind the apps set up matches", async () => {
+    assert.equal(matchLinkPath(`/devices/claims/${EXAMPLE.uuid}`).spec.name, 'deviceClaim');
+    for (const kind of ['ring', 'bottle', 'scale', 'bp', 'analyzer']) {
+      assert.equal(matchLinkPath(`/devices/setup/${kind}`).spec.name, 'deviceSetup', kind);
+    }
+    for (const path of ['/devices/setup/watch', '/devices/setup/Ring', '/devices/claims/not-a-uuid']) {
+      assert.equal(matchLinkPath(path), null, path);
+      assert.equal((await get(path)).status, 404, path);
+    }
+    for (const name of ['deviceClaim', 'deviceSetup']) assert.equal(PAGE_KIND_BY_PATH[name], 'devices', name);
+  });
+
+  test("a team's form is the team page, a package and a dispute are billing, a queue place is checking in, a time alert is care", () => {
+    assert.equal(matchLinkPath('/my-team/forms/' + EXAMPLE.documentId).spec.name, 'teamForm');
+    assert.equal(matchLinkPath('/my-team/items/' + EXAMPLE.documentId).spec.name, 'teamItem');
+    assert.deepEqual(
+      ['teamForm', 'myPackage', 'dispute', 'queueTicket', 'timeAlert'].map((n) => PAGE_KIND_BY_PATH[n]),
+      ['team', 'billing', 'billing', 'checkIn', 'care'],
+    );
+  });
 });
 
 describe('/i/{token}', () => {
@@ -272,6 +298,31 @@ describe('/i/{token}', () => {
     assert.match(html, /Joining shares nothing about your health/);
     assert.match(meta(html, 'og:image'), /\/og\/invite-family\.jpg$/);
     assert.equal(meta(html, 'og:title'), "You've Been Invited to Share with Family");
+  });
+
+  test('a session invite names no session, expert, time or sender, and gets a handoff code', async () => {
+    const { res, html } = await invite(TOKENS.session, 'Mozilla/5.0 (Linux; Android 15; Pixel 9)');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.match(html, /to a Session/);
+    assert.match(html, /see when it is and who it&#39;s with|see when it is and who it's with/);
+    assert.equal(meta(html, 'og:title'), "You're Invited to a Session on SeeMyHealth");
+    assert.match(meta(html, 'og:image'), /\/og\/invite-session\.jpg$/);
+    assert.match(html, /<html[^>]*data-deferred-link="handoff"[^>]*data-handoff="H\d{23}"|<html[^>]*data-handoff="H\d{23}"[^>]*data-deferred-link="handoff"/);
+    assert.match(html, /Open in the App/);
+    const withoutOgUrl = html.replace(/<meta property="og:url"[^>]*>/, '');
+    assert.ok(!withoutOgUrl.includes(TOKENS.session), 'the token is nowhere else in the page');
+    const taken = await invite(TOKENS.sessionTaken);
+    assert.equal(taken.res.status, 410);
+    assert.match(taken.html, /Someone has already used this invite/);
+    assert.match(meta(taken.html, 'og:image'), /\/og\/invite-used-up\.jpg$/);
+  });
+
+  test('a session preview with a target is still generic', async () => {
+    assert.equal(parsePreview({ kind: 'session', status: 'active', target: null }).outcome, 'found');
+    const p = parsePreview({ kind: 'session', status: 'active', target: { name: 'Sunrise yoga', imageUrl: null, memberCount: 6 } });
+    assert.equal(p.outcome, 'found');
+    assert.equal(shownTarget(p), null);
   });
 
   test('expired, revoked and used-up answer 410 in the apps\' words, with a neutral card', async () => {
@@ -433,6 +484,42 @@ describe('/c/{handle}', () => {
     const before = stubCalls.length;
     await get('/c/sam.runs_42');
     assert.equal(stubCalls.length, before);
+  });
+});
+
+describe('shared expert, centre and service pages', () => {
+  const SHARED = [
+    ['/experts/' + EXAMPLE.identityId, 'expert', 'Worth Meeting'],
+    ['/centres/' + EXAMPLE.uuid, 'centre', 'Worth a Visit'],
+    ['/services/' + EXAMPLE.uuid, 'service', 'Worth Booking'],
+  ];
+
+  test('each is a get-the-app page with the stores up top, naming nothing and reading nothing', async () => {
+    const before = stubCalls.length;
+    for (const [path, kind, words] of SHARED) {
+      const res = await get(path);
+      assert.equal(res.status, 200, path);
+      assert.equal(res.headers.get('cache-control'), 'public, max-age=300', path);
+      const html = await res.text();
+      assert.match(html, new RegExp(words), path);
+      assert.match(html, /take you straight there after you install/, path);
+      assert.match(html, /<html[^>]*data-deferred-link=""/, path);
+      assert.match(meta(html, 'og:image'), new RegExp(`/og/kind-${kind}\\.jpg$`), path);
+      // The stores once, in the page's own card: no get-the-app panel underneath as well.
+      assert.equal(html.match(/data-store="ios"/g)?.length, 1, path);
+      assert.match(html, /Already have it/, path);
+      // The id is in og:url and nowhere else: nothing is read from the address into the page.
+      const id = path.split('/').pop();
+      assert.ok(!html.replace(/<meta property="og:url"[^>]*>/, '').includes(id), path);
+    }
+    assert.equal(stubCalls.length, before, 'no backend read: there is no public preview for these yet');
+  });
+
+  test("a centre's documents are the care page, not the centre's shared page", async () => {
+    assert.equal(matchLinkPath(`/centres/${EXAMPLE.uuid}/documents`).spec.name, 'centreDocuments');
+    assert.equal(matchLinkPath(`/centres/${EXAMPLE.uuid}`).spec.name, 'centre');
+    assert.equal(PAGE_KIND_BY_PATH.centreDocuments, 'care');
+    assert.equal((await get(`/centres/${EXAMPLE.uuid}/documents/`)).status, 404);
   });
 });
 

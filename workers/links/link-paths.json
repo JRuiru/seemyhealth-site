@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "host": "links.seemyhealth.ai",
   "paramTypes": {
+    "deviceKind": "^(ring|bottle|scale|bp|analyzer)$",
     "documentId": "^[A-Za-z0-9_.:-]{1,200}$",
     "flag": "^$",
     "handle": "^[a-z0-9_](\\.?[a-z0-9_]){2,19}$",
@@ -406,6 +407,157 @@
       "query": []
     },
     {
+      "name": "dispute",
+      "template": "/disputes/{disputeId}",
+      "opens": "a dispute the client raised: where it stands, the offer, the decision",
+      "web": false,
+      "params": [
+        {
+          "name": "disputeId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "myPackage",
+      "template": "/my-packages/{myPackageId}",
+      "opens": "a package the client owns: its page",
+      "web": false,
+      "params": [
+        {
+          "name": "myPackageId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "myTeam",
+      "template": "/my-team",
+      "opens": "the Experts home: the client's team",
+      "web": false,
+      "params": [],
+      "query": []
+    },
+    {
+      "name": "teamItem",
+      "template": "/my-team/items/{itemId}",
+      "opens": "something an expert on the team shared",
+      "web": false,
+      "params": [
+        {
+          "name": "itemId",
+          "type": "documentId"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "teamForm",
+      "template": "/my-team/forms/{taskId}",
+      "opens": "a form an expert asked for, to fill in; sent or gone, the form says so",
+      "web": false,
+      "params": [
+        {
+          "name": "taskId",
+          "type": "documentId"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "queueTicket",
+      "template": "/queue/{ticketId}",
+      "opens": "the client's place in a walk-in queue",
+      "web": false,
+      "params": [
+        {
+          "name": "ticketId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "sessionInvite",
+      "template": "/session-invites/{inviteId}",
+      "opens": "an invitation to a group session",
+      "web": false,
+      "params": [
+        {
+          "name": "inviteId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "timeAlert",
+      "template": "/time-alerts/{alertId}",
+      "opens": "the time that opened up for an alert: booking it, held when it opens",
+      "web": false,
+      "params": [
+        {
+          "name": "alertId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "centreDocuments",
+      "template": "/centres/{centreId}/documents",
+      "opens": "a centre's documents to read and sign",
+      "web": false,
+      "params": [
+        {
+          "name": "centreId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "expert",
+      "template": "/experts/{expertId}",
+      "opens": "an expert's page; not found when they are hidden or blocked",
+      "web": false,
+      "params": [
+        {
+          "name": "expertId",
+          "type": "identityId"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "centre",
+      "template": "/centres/{centreId}",
+      "opens": "a centre's page; not found when it is hidden",
+      "web": false,
+      "params": [
+        {
+          "name": "centreId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "service",
+      "template": "/services/{serviceId}",
+      "opens": "a service at a centre and every expert there who offers it",
+      "web": false,
+      "params": [
+        {
+          "name": "serviceId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
       "name": "home",
       "template": "/home",
       "opens": "Home",
@@ -461,6 +613,32 @@
       "opens": "devices",
       "web": false,
       "params": [],
+      "query": []
+    },
+    {
+      "name": "deviceClaim",
+      "template": "/devices/claims/{claimId}",
+      "opens": "a device the person owns, by its claim: who tried to set it up, and the answer",
+      "web": false,
+      "params": [
+        {
+          "name": "claimId",
+          "type": "uuid"
+        }
+      ],
+      "query": []
+    },
+    {
+      "name": "deviceSetup",
+      "template": "/devices/setup/{kind}",
+      "opens": "a device kind's setup",
+      "web": false,
+      "params": [
+        {
+          "name": "kind",
+          "type": "deviceKind"
+        }
+      ],
       "query": []
     },
     {

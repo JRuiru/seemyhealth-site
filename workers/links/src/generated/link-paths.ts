@@ -4,6 +4,7 @@
 export const LINK_HOST = "links.seemyhealth.ai";
 
 export const PARAM_TYPES = {
+  "deviceKind": "^(ring|bottle|scale|bp|analyzer)$",
   "documentId": "^[A-Za-z0-9_.:-]{1,200}$",
   "flag": "^$",
   "handle": "^[a-z0-9_](\\.?[a-z0-9_]){2,19}$",
@@ -385,6 +386,145 @@ export const LINK_PATHS = [
     "query": []
   },
   {
+    "name": "dispute",
+    "template": "/disputes/{disputeId}",
+    "web": false,
+    "params": [
+      {
+        "name": "disputeId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "myPackage",
+    "template": "/my-packages/{myPackageId}",
+    "web": false,
+    "params": [
+      {
+        "name": "myPackageId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "myTeam",
+    "template": "/my-team",
+    "web": false,
+    "params": [],
+    "query": []
+  },
+  {
+    "name": "teamItem",
+    "template": "/my-team/items/{itemId}",
+    "web": false,
+    "params": [
+      {
+        "name": "itemId",
+        "type": "documentId"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "teamForm",
+    "template": "/my-team/forms/{taskId}",
+    "web": false,
+    "params": [
+      {
+        "name": "taskId",
+        "type": "documentId"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "queueTicket",
+    "template": "/queue/{ticketId}",
+    "web": false,
+    "params": [
+      {
+        "name": "ticketId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "sessionInvite",
+    "template": "/session-invites/{inviteId}",
+    "web": false,
+    "params": [
+      {
+        "name": "inviteId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "timeAlert",
+    "template": "/time-alerts/{alertId}",
+    "web": false,
+    "params": [
+      {
+        "name": "alertId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "centreDocuments",
+    "template": "/centres/{centreId}/documents",
+    "web": false,
+    "params": [
+      {
+        "name": "centreId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "expert",
+    "template": "/experts/{expertId}",
+    "web": false,
+    "params": [
+      {
+        "name": "expertId",
+        "type": "identityId"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "centre",
+    "template": "/centres/{centreId}",
+    "web": false,
+    "params": [
+      {
+        "name": "centreId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "service",
+    "template": "/services/{serviceId}",
+    "web": false,
+    "params": [
+      {
+        "name": "serviceId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
     "name": "home",
     "template": "/home",
     "web": false,
@@ -434,6 +574,30 @@ export const LINK_PATHS = [
     "template": "/devices",
     "web": false,
     "params": [],
+    "query": []
+  },
+  {
+    "name": "deviceClaim",
+    "template": "/devices/claims/{claimId}",
+    "web": false,
+    "params": [
+      {
+        "name": "claimId",
+        "type": "uuid"
+      }
+    ],
+    "query": []
+  },
+  {
+    "name": "deviceSetup",
+    "template": "/devices/setup/{kind}",
+    "web": false,
+    "params": [
+      {
+        "name": "kind",
+        "type": "deviceKind"
+      }
+    ],
     "query": []
   },
   {
