@@ -362,7 +362,7 @@ Related rules:
 3. [x] **Lazy loading on images** — Added `loading="lazy"` to 25 img tags across 16 files. Skipped above-the-fold (Hero, Navbar, Footer logo).
 4. [x] **Favicon cleanup** — Removed stale Astro default favicon.ico and favicon.svg from /public/. Added proper sizes to favicon and apple-touch-icon links.
 5. [ ] **Footer social links** — All 5 social icons (Instagram, X, TikTok, YouTube, Facebook) in Footer.astro point to href="#". Replace with real profile URLs once accounts are created.
-6. [ ] **Business page download buttons** — business/index.astro, business/providers.astro, business/insurance.astro all have "Download" buttons pointing to href="#". Need real PDF assets or remove buttons.
+6. [ ] **Business page download buttons** — business/index.astro, business/experts.astro, business/insurance.astro all have "Download" buttons pointing to href="#". Need real PDF assets or remove buttons.
 7. [x] **Support page CTA** — Already commented out, not rendered. No fix needed.
 8. [x] **Shop page placeholder link** — Is a "Back to top" scroll button with JS handler. Working as intended.
 9. [x] **Hema One "Coming Soon" status** — Intentional. Product is not yet available for purchase.

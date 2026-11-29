@@ -7,3 +7,7 @@
 # the cart client (src/lib/shopify/cart-client.ts) keeps the code and puts it on the cart through the
 # BFF. A plain 302 can't do it: Pages does not fill a placeholder inside a query string.
 /discount/*  /discount/  200
+
+# The experts business page used to be /business/providers.
+/business/providers  /business/experts  301
+/business/providers/  /business/experts/  301
