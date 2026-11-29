@@ -72,7 +72,7 @@ export default defineConfig({
         sitemap({
           filter: (page) =>
             ![
-              '/privacy/', '/terms/', '/terms/sale/', '/account/', '/account/orders/', '/404/',
+              '/privacy/', '/terms/', '/terms/sale/', '/attributions/', '/account/', '/account/orders/', '/404/',
             ].some(
               (path) => page.includes(path)
             ),

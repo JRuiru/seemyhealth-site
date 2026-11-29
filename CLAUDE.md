@@ -55,7 +55,7 @@ src/
   data/           # products.ts — single source of truth for all 5 devices
   layouts/        # Layout.astro — base HTML template
   lib/shopify/    # Frontend cart client (talks to BFF Worker, never directly to Shopify)
-  pages/          # index, app, shop, about, support, privacy, terms, products/[slug]
+  pages/          # index, app, shop, about, support, privacy, terms, attributions, products/[slug]
   scripts/        # animations.ts — all GSAP/ScrollTrigger/Lenis animations
   styles/         # global.css — Tailwind theme + custom properties
 workers/
@@ -297,7 +297,7 @@ Related rules:
 - [x] JSON-LD: AboutPage (about page)
 - [x] Sitemap (@astrojs/sitemap — auto-generated sitemap-index.xml)
 - [x] robots.txt (allows all, blocks /api/, points to sitemap)
-- [x] noindex on privacy/terms pages
+- [x] noindex on privacy/terms/attributions pages
 - [x] Keyword-rich descriptions targeting: smart ring, smart scale, smart water bottle, blood pressure monitor, mood tracking, journalling, community challenges
 
 ### Not Started — 3D / Immersive
