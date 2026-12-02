@@ -18,6 +18,7 @@ const prevSlug = currentIndex > 0 ? deviceSlugs[currentIndex - 1] : null;
 const nextSlug = currentIndex < deviceSlugs.length - 1 ? deviceSlugs[currentIndex + 1] : null;
 const prevName = prevSlug ? setupData[prevSlug].name : null;
 const nextName = nextSlug ? setupData[nextSlug].name : null;
+const CF_STREAM = "https://customer-5zjora8ha9v60sg3.cloudflarestream.com";
 ---
 
 <Layout
@@ -44,6 +45,22 @@ const nextName = nextSlug ? setupData[nextSlug].name : null;
       <p class="text-[11px] uppercase tracking-[3px] text-brand-gray-500 mb-12">
         Step <span id="current-step-num">1</span> of {data.steps.length}
       </p>
+
+      {/* The whole setup video; the apps open this section (#video). */}
+      {data.video && (
+        <div id="video" class="scroll-mt-28 mb-14">
+          <div class="rounded-2xl bg-brand-gray-900 border border-white/5 overflow-hidden aspect-[16/9]">
+            <iframe
+              src={`${CF_STREAM}/${data.video}/iframe?preload=metadata`}
+              title={`Setting up ${data.name}`}
+              class="w-full h-full border-0"
+              loading="lazy"
+              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+      )}
 
       {/* Main layout */}
       <div class="lg:grid lg:grid-cols-[200px_1fr] lg:gap-10">
@@ -78,7 +95,22 @@ const nextName = nextSlug ? setupData[nextSlug].name : null;
               data-panel={i}
               style={i > 0 ? "display: none;" : ""}
             >
-              {/* Image / animation placeholder */}
+              {/* The step's clip, or its placeholder until one is filmed */}
+              {step.clip ? (
+                <div class="rounded-2xl bg-brand-gray-900 border border-white/5 overflow-hidden aspect-[16/9] mb-8">
+                  <video
+                    class="w-full h-full object-cover"
+                    src={`${CF_STREAM}/${step.clip}/downloads/default.mp4`}
+                    poster={`${CF_STREAM}/${step.clip}/thumbnails/thumbnail.jpg`}
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload={i === 0 ? "auto" : "none"}
+                    aria-label={step.title}
+                  ></video>
+                </div>
+              ) : (
               <div class="rounded-2xl bg-brand-gray-900 border border-white/5 overflow-hidden aspect-[16/9] flex items-center justify-center mb-8">
                 <div class="text-center">
                   <p class="text-[11px] uppercase tracking-[2px] text-brand-gray-600 mb-2">
@@ -87,6 +119,7 @@ const nextName = nextSlug ? setupData[nextSlug].name : null;
                   <p class="text-sm text-brand-gray-700">Animated GIF or short clip</p>
                 </div>
               </div>
+              )}
 
               {/* Step text */}
               <h2 class="font-display text-3xl font-300 uppercase mb-3">{step.title}</h2>
@@ -168,6 +201,12 @@ const nextName = nextSlug ? setupData[nextSlug].name : null;
       // Show/hide panels
       panels.forEach((p, i) => {
         p.style.display = i === current ? '' : 'none';
+        // A step's clip plays only while its step is shown (autoplay does not start a video unhidden later).
+        const clip = p.querySelector('video');
+        if (clip) {
+          if (i === current) clip.play().catch(() => {});
+          else clip.pause();
+        }
       });
 
       // Update sidebar
