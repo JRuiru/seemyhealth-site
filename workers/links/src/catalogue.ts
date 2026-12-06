@@ -208,7 +208,7 @@ export type InviteKind = keyof typeof INVITE_COPY;
 export const CONNECTION_INVITE_COPY = {
   eyebrow: 'Connection invite', title: 'Invited You', bold: 'to Connect',
   sentence: "Get SeeMyHealth and we'll take you straight there after you install. Once you've signed up or signed in, their connection request will be waiting in Requests.",
-  pageTitle: "You're Invited to Connect on SeeMyHealth", layout: 'split', photo: 'ring-dining', accent: ORANGE,
+  pageTitle: "You're Invited to Connect on SeeMyHealth", layout: 'split', photo: 'ring-cocktails', accent: ORANGE,
 } satisfies Copy;
 
 // The page's own title and description once the Worker knows the handle (shown with its "@").

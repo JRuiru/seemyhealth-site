@@ -4,12 +4,20 @@ export interface Step {
   title: string;
   description: string;
   tip?: string;
+  /** A short Cloudflare Stream clip (its uid) of this one step, looping silently in the step's frame. */
+  clip?: string;
 }
 
 export interface DeviceSetup {
   name: string;
   color: string;
   image: string;
+  /**
+   * The whole setup video (a Cloudflare Stream uid), shown above the steps in the page's `#video`
+   * section. The apps open `/support/setup/<device>/#video` from a device's "Watch the setup video"
+   * row (iOS `ProductLinks.ringOneSetupVideo`, Android `ProductLinks.RING_ONE_SETUP_VIDEO`).
+   */
+  video?: string;
   steps: Step[];
 }
 
