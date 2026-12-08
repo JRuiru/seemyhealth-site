@@ -1,6 +1,6 @@
 // @ts-check
 import { readFileSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 
 import react from '@astrojs/react';
@@ -56,7 +56,10 @@ function devNoIndex() {
       /** @param {{ dir: URL }} options */
       'astro:build:done': async ({ dir }) => {
         await writeFile(new URL('robots.txt', dir), 'User-agent: *\nDisallow: /\n');
-        await writeFile(new URL('_headers', dir), '/*\n  X-Robots-Tag: noindex, nofollow\n');
+        // Added to public/_headers' rules, never in place of them: dev keeps the security headers.
+        const headers = new URL('_headers', dir);
+        const security = await readFile(headers, 'utf8').catch(() => '');
+        await writeFile(headers, `${security}\n/*\n  X-Robots-Tag: noindex, nofollow\n`);
       },
     },
   };

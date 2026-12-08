@@ -1,0 +1,11 @@
+# Security headers for every page and file the site serves (Cloudflare Pages reads this file).
+# HSTS is for this host only, not includeSubDomains: other subdomains (mail tracking, the shop) are
+# not ours to promise HTTPS for. DENY: no other site may load ours in a frame (clickjacking); our
+# own outgoing frame (the Stream player on a setup page) is unaffected. The site never uses the
+# camera, microphone, location, USB or Bluetooth, so the page and anything it embeds may not ask.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), bluetooth=(), serial=(), hid=()
