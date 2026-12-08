@@ -53,7 +53,10 @@ export async function photoDataUri(url: string, fetcher: typeof fetch = fetch): 
   try {
     const res = await fetcher(url, { headers: { Accept: 'image/jpeg, image/png' }, signal: AbortSignal.timeout(3000) });
     if (!res.ok) return undefined;
-    const type = (res.headers.get('content-type') ?? '').split(';')[0].trim();
+    // image/pjpeg is a progressive JPEG under its old name: FatSecret serves every recipe photo as it,
+    // so refusing it drew the stock card for every catalogue recipe shared by link.
+    const served = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+    const type = served === 'image/pjpeg' ? 'image/jpeg' : served;
     if (type !== 'image/jpeg' && type !== 'image/png') return undefined;
     const bytes = new Uint8Array(await res.arrayBuffer());
     if (bytes.byteLength > 4 * 1024 * 1024) return undefined;

@@ -19,6 +19,7 @@ const { matchLinkPath, paymentState, detectPlatform } = await import(join(WORKER
 const { parsePreview, shownTarget } = await import(join(WORKER, 'src', 'invite.ts'));
 const { parseRecipePreview } = await import(join(WORKER, 'src', 'recipe-share.ts'));
 const { mintCardKey, openCardKey } = await import(join(WORKER, 'src', 'og', 'card-key.ts'));
+const { photoDataUri } = await import(join(WORKER, 'src', 'og', 'render.ts'));
 const { playUrlWithReferrer, playUrlWithHandoff, playHrefFor, currentLink } = await import(join(WORKER, '..', '..', 'links', 'scripts', 'deferred-link.ts'));
 const { parseHandoff } = await import(join(WORKER, 'src', 'handoff.ts'));
 
@@ -549,6 +550,13 @@ describe('Open Graph cards', () => {
     const old = await mintCardKey({ k: 'group', n: 'Old', c: 1, i: null }, SECRET, Date.now() - 31 * 60 * 1000);
     assert.equal(await mintCardKey({ k: 'group', n: 'Same', c: 1, i: null }, SECRET, 1_800_000_000_000), await mintCardKey({ k: 'group', n: 'Same', c: 1, i: null }, SECRET, 1_800_000_000_000 + 60_000), 'one window, one key');
     assert.equal(await openCardKey(old, SECRET), null);
+  });
+
+  test('a cover served as image/pjpeg is the card\'s photo, as FatSecret serves every recipe photo', async () => {
+    const served = (type) => async () => new Response(new Uint8Array([0xff, 0xd8, 0xff]), { headers: { 'Content-Type': type } });
+    assert.equal(await photoDataUri('https://example.test/a.jpg', served('image/pjpeg')), 'data:image/jpeg;base64,/9j/');
+    assert.equal(await photoDataUri('https://example.test/a.jpg', served('image/jpeg; charset=binary')), 'data:image/jpeg;base64,/9j/');
+    assert.equal(await photoDataUri('https://example.test/a.gif', served('image/gif')), undefined);
   });
 
   test('every static card is served as a JPEG', async () => {
